@@ -13,5 +13,13 @@
     "source_url": "inpop21a_TDB_m100_p100_spice.tar.gz, IMCCE distribution",
     "citation": "A. Fienga et al., inpop21a planetary ephemerides, 2021",
     "retrieved": "2026-08-28"
+  },
+  "hip_main.dat": {
+    "sha256": "58ceabb104d647160d9437ce6e513a02a036bb4ad9f8879a5a22fd52943616e0",
+    "byte_length": 53316318,
+    "source": "Hipparcos Main Catalogue, CDS/VizieR catalogue I/239",
+    "source_url": "https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat",
+    "citation": "ESA, The Hipparcos and Tycho Catalogues, ESA SP-1200, 1997",
+    "retrieved": "2026-12-29"
   }
 }

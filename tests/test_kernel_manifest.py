@@ -11,6 +11,7 @@ from vedaksha_parity.oracles.base import OracleUnsupported
 
 _DE440 = Path("vendor/kernels/de440.bsp")
 _INPOP = Path("vendor/kernels/inpop21a.bsp")
+_HIPPARCOS = Path("hip_main.dat")
 
 
 @pytest.mark.skipif(not _DE440.exists(), reason="vendor/kernels/de440.bsp not present locally")
@@ -21,6 +22,11 @@ def test_the_real_de440_file_verifies_clean():
 @pytest.mark.skipif(not _INPOP.exists(), reason="vendor/kernels/inpop21a.bsp not present locally")
 def test_the_real_inpop_file_verifies_clean():
     verify_kernel(_INPOP)  # must not raise
+
+
+@pytest.mark.skipif(not _HIPPARCOS.exists(), reason="hip_main.dat not present locally")
+def test_the_real_hipparcos_file_verifies_clean():
+    verify_kernel(_HIPPARCOS)  # must not raise
 
 
 def test_an_unrecognized_filename_is_rejected():

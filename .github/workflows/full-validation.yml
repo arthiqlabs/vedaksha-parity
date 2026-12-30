@@ -40,4 +40,29 @@ jobs:
           path: vendor/kernels/inpop21a.bsp
           key: inpop21a-kernel
 
+      # jyotishganit loads the Hipparcos catalogue from the working
+      # directory and otherwise downloads it from a CDS address that now
+      # answers 404. Fetch it from the CfA VizieR mirror instead and refuse
+      # any file whose hash differs from data/kernel-manifest.json.
+      - name: Cache the Hipparcos catalogue
+        id: hipparcos
+        uses: actions/cache@v4
+        with:
+          path: hip_main.dat
+          key: hip-main-${{ hashFiles('data/kernel-manifest.json') }}
+      - name: Fetch the Hipparcos catalogue
+        if: steps.hipparcos.outputs.cache-hit != 'true'
+        run: >
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors
+          --max-time 300 --output hip_main.dat
+          https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat
+      - name: Verify the Hipparcos catalogue
+        run: |
+          python3 -c "
+          from pathlib import Path
+          from vedaksha_parity.kernel_manifest import verify_kernel
+          verify_kernel(Path('hip_main.dat'))
+          print('hip_main.dat: verified against data/kernel-manifest.json')
+          "
+
       - run: pytest -q
