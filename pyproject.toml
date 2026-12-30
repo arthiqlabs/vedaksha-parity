@@ -7,7 +7,7 @@ license = "AGPL-3.0-or-later"
 requires-python = ">=3.11"
 authors = [{ name = "ArthIQ Labs LLC", email = "info@arthiq.com" }]
 dependencies = [
-    "vedaksha==11.2.1",
+    "vedaksha==11.2.2",
     "pyyaml>=6.0",
 ]
 

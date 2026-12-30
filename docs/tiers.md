@@ -6,19 +6,10 @@ This file inventories all 17, classifies each in or out of scope per
 out of scope"), and states current, reproducible results for every tier
 that is built.
 
-**Vedaksha version tested: `vedaksha==10.0.0`**, unless a result below
-states a different version explicitly. The artifacts in
-`results/canonical/` are that version's.
-
-**The harness now pins `vedaksha==11.2.1`.** Running both canonical configs
-and `configs/crossval-2000.yaml` against 11.2.1 gives the same disposition
-counts as 10.0.0 in every tier except house cusps, which go from 883 pass /
-47 review to **930 pass / 0 review / 0 fail** against Swiss Ephemeris, with
-the largest delta at 0.034″ (14.2″ on 10.0.0). Vedaksha 11.2.1 builds its
-house cusps from the true obliquity. The full-range TT sweep returns the
-same 387 rows on both versions. To reproduce the 10.0.0 figures, check out
-commit `4fd86bf`: list-returning tools changed their response shape in
-11.1.0, so this revision's adapter does not run against 10.0.0.
+**Vedaksha version tested: `vedaksha==11.2.2`**, unless a result below
+states a different version explicitly. Re-run any `vedaksha-parity
+run-config` command in this file to reproduce the same figures against
+that pin, or a newer one to see whether they still hold.
 
 Every discrepancy discussed below that has an actual classification —
 documented convention, reference limitation, or genuinely unresolved —
@@ -85,8 +76,8 @@ cases are TrueNode (TrueNode: 64 pass / 131 review; longitude delta mean
 perturbation-including quantity, not a distinct issue; every other body
 passes on all 195 evaluable records. No `.se1` files were installed, so
 these are Moshier-fallback Swiss Ephemeris positions; the backend tally in
-these artifacts' oracle names is cumulative across tiers and counts MeanNode
-under SWIEPH, so read it with `results/canonical/README.md`'s corrections.
+these artifacts' oracle names counts MeanNode under SWIEPH, as
+`results/canonical/README.md` explains.
 `ayanamsha_mode` is `"mean"`-selectable too, for
 comparing against a mean-only ayanamsha convention if that's ever needed;
 `"true"` is the default and what the figures above use.
@@ -339,12 +330,10 @@ needed.
 
 Against Swiss Ephemeris (`houses_ex(..., flags=FLG_SIDEREAL)`),
 compared on Asc + MC + 12 cusps as circular longitude deltas, classified
-by the worst of the 14: **883 pass / 47 review / 0 fail** (31-instant
-sweep across the full 30-city grid, 930 cases). The 47 review cases are
-concentrated at higher-latitude/diaspora cities (London 10, Toronto 8,
-New York 6) and mostly on the ascendant specifically (the worst of the 14
-points in 34 of the 47), consistent with ordinary numerical precision at
-the most latitude-sensitive point in a chart.
+by the worst of the 14: **930 pass / 0 review / 0 fail** (31-instant
+sweep across the full 30-city grid, 930 cases). The largest delta at any
+point in any case is 0.034″. The grid's cities are all at temperate or
+tropical latitudes, so polar behaviour is not tested here.
 
 Reproduce: `vedaksha-parity run-config configs/all-phase-b-tiers.yaml`
 
@@ -462,7 +451,7 @@ not read its source to find out.
 
 ## Nakshatra is not a natal-chart field
 
-In `vedaksha==10.0.0`, `compute_natal_chart` returns per-planet fields
+In `vedaksha==11.2.2`, `compute_natal_chart` returns per-planet fields
 `dignity, distance, house, latitude, longitude, name, retrograde, sign,
 sign_index, speed`, and no nakshatra field anywhere, top-level or
 per-planet; its tool description does not list one either. The real

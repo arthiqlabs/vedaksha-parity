@@ -15,6 +15,8 @@ human-readable digest of the same JSON, never an independent source.
 ```
 vedaksha-parity run-config configs/all-tiers-200-birthbank-v2.yaml --out results/canonical
 vedaksha-parity run-config configs/all-phase-b-tiers.yaml --out results/canonical
+vedaksha-parity run-config configs/crossval-2000.yaml --out results/canonical
+python -I scripts/fullrange_tt_sweep.py vendor/kernels/de440.bsp 2292184.5 9131.25 43 results/canonical/fullrange-tt-<version>-<date>.json
 ```
 
 against the exact `vedaksha` version pinned in `pyproject.toml`
@@ -23,14 +25,18 @@ see `docs/tiers.md`'s reproducing-results note for why that flag matters).
 `SHA256SUMS` records this directory's own contents at commit time, so a
 later regeneration can be diffed against it byte for byte.
 
+The committed artifacts were produced with one process per oracle, each
+running its config's tiers and cases unchanged.
+
 ## What this is not
 
-Not every result this project has ever produced — this is the canonical
-configs' own output specifically (`configs/all-tiers-200-birthbank-v2.yaml`,
-`configs/all-phase-b-tiers.yaml`), the two configs `docs/tiers.md` itself
-cites throughout. A one-off investigative run (a letter-response finding,
-an ad hoc sweep) stays exactly that — ad hoc, not promoted here — unless
-it becomes one of the two canonical configs above.
+This is not every result the project has produced. It is the output of the
+two configs `docs/tiers.md` cites throughout
+(`configs/all-tiers-200-birthbank-v2.yaml`, `configs/all-phase-b-tiers.yaml`)
+and of the two commands behind the published accuracy figures
+(`configs/crossval-2000.yaml`, `scripts/fullrange_tt_sweep.py`). A one-off
+investigative run (a letter-response finding, an ad hoc sweep) is not
+promoted here.
 
 ## Environment this run actually used, stated plainly
 
@@ -42,34 +48,16 @@ unaffected by this. A run with `.se1` files installed, or with
 `SwissephOracle(require_swieph=True)`, would answer differently for the
 Swiss position comparisons specifically.
 
-The backend tally in a Swiss Ephemeris artifact's oracle `name` (and in
-`settings().backends_used`) needs three corrections to be read correctly,
-all from how the adapter (`src/vedaksha_parity/oracles/swisseph_oracle.py`)
-counted when these artifacts were produced:
+Two things about the backend label in a Swiss Ephemeris artifact's oracle
+`name` (and `settings().backends_used`):
 
-1. **The tally was cumulative across tiers.** `run-config` builds one
-   adapter instance per oracle and reuses it for every tier in the config,
-   and the tally was never reset between tiers. So `t1` records its own
-   1,800 position calls (`{'MOSEPH': 1600, 'SWIEPH': 200}`), `t1-tropical`
-   records `t1`'s plus its own (`3200`/`400`), and every later tier in
-   `configs/all-tiers-200-birthbank-v2.yaml` repeats that figure because it
-   made no further position calls. `t1-tropical`'s own share is the same
-   1,600/200 as `t1`'s.
-2. **The SWIEPH count is MeanNode, not `.se1` data.** The 200 SWIEPH calls
-   per position tier are the 200 MeanNode cases: with no `.se1` file on the
-   path, `calc_ut` for the mean node still returns the SWIEPH flag while
-   every other body returns MOSEPH (8 bodies x 200 = 1,600). This is an
-   output-level observation of the returned flag, nothing more.
-3. **Houses and ayanamsha calls were not counted.** `houses_ex` and
-   `get_ayanamsa_ut` return no backend flag, and the adapter recorded
-   nothing for them. That is why the Phase B Swiss artifacts are named
-   `backend not yet determined — no cases run` even though `houses` carries
-   930 compared results (the other Phase B Swiss artifacts are all
-   `oracle_unsupported`, so for them no call reached swisseph at all), and
-   why `t2`'s 200 ayanamsha calls added nothing to the tally.
-
-The adapter now resets the tally at the start of every run and counts a
-flagless call as `NOT_REPORTED`, so a regenerated `houses` artifact would be
-named `Swiss Ephemeris (backend not reported by these calls)` and each
-position tier would carry only its own calls. The artifacts committed here
-were not regenerated and carry the old names, file names included.
+1. **The SWIEPH count is MeanNode, not `.se1` data.** The 200 SWIEPH calls
+   in `t1` and in `t1-tropical` are the 200 MeanNode cases: with no `.se1`
+   file on the path, `calc_ut` for the mean node still returns the SWIEPH
+   flag while every other body returns MOSEPH (8 bodies x 200 = 1,600).
+   This is an output-level observation of the returned flag, nothing more.
+2. **Houses and ayanamsha calls report no backend.** `houses_ex` and
+   `get_ayanamsa_ut` return no backend flag, so `houses` and `t2` are named
+   `backend not reported by these calls`. A tier whose label starts
+   `backend not yet determined` is one where every case is
+   `oracle_unsupported`, so no call reached swisseph.

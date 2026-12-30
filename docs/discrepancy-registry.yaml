@@ -59,7 +59,7 @@
   evidence: docs/tiers.md, Dasha (Vimshottari) section; results/canonical/dasha-jyotishganit-*.json maha_dashas
 
 # Reclassified 2026-10-24 from expected_convention. The earlier basis (a
-# shodhana step on one side) does not fit the vedaksha==10.0.0 canonical
+# shodhana step on one side) does not fit the vedaksha==11.2.2 canonical
 # artifact: both sides total 337 bindus in every failing case, which a
 # reduction on either side would not leave equal. The id is kept so
 # existing references still resolve.
@@ -81,7 +81,7 @@
   primary_source_basis: null
   date_classified: "2026-10-24"
   evidence: >
-    results/canonical/ashtakavarga-jyotishganit-2026-10-24T202908.730585+0000.json
+    results/canonical/ashtakavarga-jyotishganit-2026-12-30T064839.335481+0000.json
     (engine_answer, oracle_answer); docs/tiers.md, Ashtakavarga section.
     Cause not established.
 
@@ -146,7 +146,7 @@
   quantity: Chara dasha period duration for dual-lord signs (Scorpio, Aquarius)
   vedaksha_behavior: >
     Chart-dependent duration per sign (fixed at vedaksha==9.0.0 via the
-    graha_signs input). In the vedaksha==10.0.0 canonical run (930 cases,
+    graha_signs input). In the vedaksha==11.2.2 canonical run (930 cases,
     2,033 periods whose whole-year length differs) the mismatch is highest
     in Aquarius (432 of 930 periods) and Scorpio (341), the two dual-lord
     signs, but is not confined to them: every sign except Gemini and Virgo
@@ -177,6 +177,6 @@
   date_classified: "2026-09-01"
   evidence: >
     Not in docs/tiers.md or any committed canonical artifact. The
-    full-range TT artifact (results/canonical/fullrange-tt-10.0.0-2026-10-24.json)
+    full-range TT artifact (results/canonical/fullrange-tt-11.2.2-2026-12-30.json)
     samples every 9131.25 days, far too coarse to show a ~2.15-year
     period; the dense 0.25-year scan this entry rests on is not committed.
