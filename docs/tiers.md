@@ -7,9 +7,18 @@ out of scope"), and states current, reproducible results for every tier
 that is built.
 
 **Vedaksha version tested: `vedaksha==10.0.0`**, unless a result below
-states a different version explicitly. Re-run any `vedaksha-parity
-run-config` command in this file to reproduce the same figures against
-that pin, or a newer one to see whether they still hold.
+states a different version explicitly. The artifacts in
+`results/canonical/` are that version's.
+
+**The harness now pins `vedaksha==11.2.1`.** Running both canonical configs
+and `configs/crossval-2000.yaml` against 11.2.1 gives the same disposition
+counts as 10.0.0 in every tier except house cusps, which go from 883 pass /
+47 review to **930 pass / 0 review / 0 fail** against Swiss Ephemeris, with
+the largest delta at 0.034″ (14.2″ on 10.0.0). Vedaksha 11.2.1 builds its
+house cusps from the true obliquity. The full-range TT sweep returns the
+same 387 rows on both versions. To reproduce the 10.0.0 figures, check out
+commit `4fd86bf`: list-returning tools changed their response shape in
+11.1.0, so this revision's adapter does not run against 10.0.0.
 
 Every discrepancy discussed below that has an actual classification —
 documented convention, reference limitation, or genuinely unresolved —

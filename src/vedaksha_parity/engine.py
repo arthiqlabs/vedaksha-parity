@@ -147,7 +147,7 @@ class Engine:
             # Rahu only enters under the 8-scheme (compute_karakas's own schema).
             kwargs["rahu"] = lon["MeanNode"]
             kwargs["scheme"] = "8"
-        return self._client.call_tool("compute_karakas", **kwargs)
+        return self._client.call_tool("compute_karakas", **kwargs)["karakas"]
 
     def combustion(self, jd_ut: float, body: str) -> dict[str, Any]:
         # compute_combustion answers all six bodies at once; cases are
@@ -157,7 +157,7 @@ class Engine:
             "compute_combustion",
             sun=lon["Sun"], moon=lon["Moon"], mars=lon["Mars"], mercury=lon["Mercury"],
             jupiter=lon["Jupiter"], venus=lon["Venus"], saturn=lon["Saturn"],
-        )
+        )["states"]
         for entry in results:
             if entry["planet"] == body:
                 return entry
@@ -173,7 +173,7 @@ class Engine:
             sun=lon["Sun"], moon=lon["Moon"], mars=lon["Mars"], mercury=lon["Mercury"],
             jupiter=lon["Jupiter"], venus=lon["Venus"], saturn=lon["Saturn"],
             rahu=lon["MeanNode"], ketu=ketu,
-        )
+        )["aspects"]
 
     def dasha(self, jd_ut: float, system: str = "Vimshottari") -> dict[str, Any]:
         lon = self._graha_longitudes(self._chart(jd_ut))
