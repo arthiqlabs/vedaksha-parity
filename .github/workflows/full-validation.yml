@@ -15,10 +15,24 @@ jobs:
           python-version: "3.11"
       - run: pip install -e ".[dev,swisseph,skyfield,jyotishganit,pyjhora,astronomy-engine]"
 
-      - name: Fetch DE440 (skyfield's own known-URL resolution, then hash-verify)
+      # GitHub drops a cache nothing has read for 7 days, which a weekly run
+      # can just miss, so the download also retries through a JPL timeout.
+      - name: Cache DE440
+        id: de440
+        uses: actions/cache@v4
+        with:
+          path: vendor/kernels/de440.bsp
+          key: de440-${{ hashFiles('data/kernel-manifest.json') }}
+      - name: Fetch DE440
+        if: steps.de440.outputs.cache-hit != 'true'
+        run: >
+          curl --fail --silent --show-error --location --create-dirs
+          --connect-timeout 30 --max-time 600
+          --retry 8 --retry-delay 30 --retry-all-errors
+          --output vendor/kernels/de440.bsp
+          https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp
+      - name: Verify DE440
         run: |
-          mkdir -p vendor/kernels
-          python3 -c "from skyfield.api import Loader; Loader('vendor/kernels/')('de440.bsp')"
           python3 -c "
           from pathlib import Path
           from vedaksha_parity.kernel_manifest import verify_kernel
